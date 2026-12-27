@@ -257,3 +257,7 @@ GOOS=linux GOARCH=amd64 go build -o tp-adapter-linux cmd/main.go
 # 2. 部署到服务器
 ./deploy.exp
 ```
+
+## ThingsPanel 资源中心安装
+
+[视频流状态采集插件](service-connector/README.md)可按流名称绑定设备，查看流活跃状态、发布端和消费端数量。该独立子模块按 GPL-3.0-only 授权，原适配器继续使用原有许可证。

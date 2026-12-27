@@ -1,0 +1,14 @@
+{
+  "config": {
+    "source_id": "lab-go2rtc",
+    "base_url": "http://sim-go2rtc:1984",
+    "timeout_ms": 1000
+  },
+  "remote_id": "camera01",
+  "expected": {
+    "active": 1,
+    "producer_count": 1,
+    "consumer_count": 0
+  },
+  "boundary": "仅在 -tags tpsim 的测试构建中允许 HTTP；sim.py 在 0.0.0.0:1984 提供固定只读流状态，不涉及真实设备、云账号或视频内容"
+}

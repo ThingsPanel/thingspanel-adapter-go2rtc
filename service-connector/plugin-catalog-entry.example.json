@@ -1,0 +1,37 @@
+{
+  "id": "go2rtc",
+  "version": "1.0.0",
+  "kind": "service",
+  "description": "go2rtc 视频流状态 ThingsPanel connector",
+  "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "image_platform": "linux/arm64",
+  "entrypoint": "/app",
+  "args": [],
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=go2rtc",
+    "CONNECTOR_INSTANCE_ID=go2rtc-1",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883"
+  ],
+  "health": {
+    "port": 9001,
+    "path": "/health"
+  },
+  "platform": {
+    "binding": "none",
+    "service_identifier": "go2rtc",
+    "http_port": 9001,
+    "service_plugin": {
+      "name": "go2rtc",
+      "service_type": 2,
+      "description": "go2rtc 视频流状态 ThingsPanel connector",
+      "config": {
+        "sub_topic_prefix": "plugin/go2rtc/",
+        "http_address": "{alias}:{http_port}"
+      }
+    }
+  },
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  }
+}

@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.key
+*.p12
+*.pfx
+**/key.pem
+/dist/
+/build/
+/validation/
+/artifacts/
+
+/RESULT.md
+/work/
+__pycache__/
+*.pyc
+.DS_Store

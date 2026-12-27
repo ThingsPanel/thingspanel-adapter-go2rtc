@@ -1,0 +1,24 @@
+apiVersion: device-connector/v1alpha1
+kind: DeviceConnectorManifest
+metadata:
+  name: go2rtc
+  displayName: "go2rtc 视频流状态"
+  connectorKey: go2rtc
+  version: "1.0.0"
+spec:
+  image: thingspanel/go2rtc-connector:1.0.0-arm64
+  httpPort: 9001
+  healthCheckPath: /health
+  mqttTopicPrefix: "plugin/go2rtc/"
+  deviceTypeSupport: direct
+  httpCallbacksEnabled: true
+  additionalInfo:
+    integration_kind: service_access
+  envVars:
+    LOG_LEVEL: "info"
+    SERVICE_SYNC_INTERVAL: "60s"
+  resources:
+    cpuRequest: "100m"
+    memoryRequest: "64Mi"
+    cpuLimit: "500m"
+    memoryLimit: "256Mi"
