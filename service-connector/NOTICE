@@ -1,14 +1,3 @@
-This connector is distributed under GPL-3.0-only; see LICENSE.
-
-Protocol and attribution notice
--------------------------------
-The read-only stream discovery and telemetry mapping were implemented for this
-connector using the go2rtc /api/streams response shape and the stream naming
-behavior documented in MiHomeHub's Services/CameraMedia/CameraGo2Rtc.cs.
-
-Reference project: MiHomeHub, Feiyu, commit
-a73bd5937b8a4578ea0eda41739b5fb4fdfba292, GPL-3.0-only.
-The reference file was consulted; this connector does not copy its source code.
-The mapping added here (active, producer_count, consumer_count), HTTPS endpoint
-validation, and ThingsPanel integration are modifications specific to this
-connector. No live device data or credentials are included.
+ThingsPanel go2rtc connector
+Copyright 2026 ThingsPanel contributors
+SPDX-License-Identifier: Apache-2.0

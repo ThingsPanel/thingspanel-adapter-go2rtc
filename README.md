@@ -2,32 +2,14 @@
 
 [English](README_EN.md) | [中文](README.md)
 
-本项目是 **ThingsPanel** 物联网平台的官方官方适配器，用于无缝集成 [**go2rtc**](https://github.com/AlexxIT/go2rtc) 这一强大的流媒体服务器。
+## 选择接入方式
 
-### 🚀 为什么要结合 Go2RTC？
-Go2RTC 是目前最先进的开源流媒体服务器之一，支持 RTSP, RTMP, WebRTC, HTTP-FLV, HLS 等几乎所有主流协议。
-通过本适配器，您可以获得：
-- 📺 **极低延迟**: 在 ThingsPanel 仪表盘中实现毫秒级 (WebRTC/MSE) 视频监控。
-- 🔄 **自动同步**: 自动发现 go2rtc 中的所有视频流，无需在平台手动重复创建设备。
-- ⚡ **统一管理**: 在 ThingsPanel 中统一管理视频设备、查看状态、接收告警，同时享受 go2rtc 强大的转码和分发能力。
+- **查看视频流状态和连接数**。从[资源中心](https://r.thingspanel.cn/marketplace/plugins/device/go2rtc)安装插件，按[视频流状态连接器说明](service-connector/README.md)填写 HTTPS 根地址。该插件不提供画面播放。
+- **同步视频流并在支持的页面观看视频**。使用本仓库根目录的独立适配器，按照下文配置流媒体服务、模板密钥及平台连接。适配器的 HTTP 服务地址与状态插件的 `base_url` 是两个不同的配置项。
 
----
+独立适配器可同步 go2rtc 中的流。能否播放取决于流的编码、浏览器和平台播放能力。请将管理接口限制在可信网络内，保护摄像头地址、账户密码和设备模板密钥。
 
-这是一个 ThingsPanel 的**三方接入服务插件**。
-
-
-## 功能特性
-
-- **自动同步**: 自动从go2rtc获取streams列表，同步到ThingsPanel
-- **三方接入**: 使用服务接入模式，无需手动创建设备
-- **流媒体集成**: 支持 RTSP, RTMP, WebRTC, HLS 等多种协议
-- **设备模拟**: 支持使用 ffmpeg 模拟摄像头流，方便无实物开发测试
-
----
-
-## 🔧 完整接入/模拟流程
-
-## 🔧 Go2RTC 部署与安装
+## 部署 go2rtc
 
 在运行适配器之前，您需要先安装并启动 `go2rtc` 流媒体服务。
 
@@ -47,76 +29,58 @@ chmod +x go2rtc
 
 ```yaml
 api:
-  listen: "0.0.0.0:1984" # 开放 API 端口
+  listen: "127.0.0.1:1984" # 同机访问 API 端口
 
 rtsp:
   listen: ":8554"        # RTSP 端口
 
 streams:
-  # 可选：预置一些测试流
+  # 可选：预置一些示例流
   camera_demo: exec:ffmpeg -re -stream_loop -1 -i https://media.w3.org/2010/05/sintel/trailer.mp4 -c copy -rtsp_transport tcp -f rtsp {output}
 ```
 
 ### 3. 启动服务
 
 ```bash
-# 前台启动测试
+# 前台启动
 ./go2rtc -c /etc/go2rtc/go2rtc.yaml
 
 # 或后台运行
 nohup ./go2rtc -c /etc/go2rtc/go2rtc.yaml > go2rtc.log 2>&1 &
 ```
 
-确保访问 `http://<服务器IP>:1984` 能看到 go2rtc 的 Web 界面。
+在服务所在主机上访问 `http://127.0.0.1:1984`，查看 go2rtc 的 Web 界面。
 
----
+示例将管理接口绑定到本机。如果适配器运行在其他主机或容器中，请改用可达的内网地址，并限制访问来源。
 
-## 🔧 完整接入/模拟流程
+## 添加视频源
 
 ### 1. 启动 go2rtc 服务
 
 确保 `go2rtc` 已在宿主机运行，并且 API端口为 `1984`。
 
-### 2. 添加流媒体设备 (模拟或真实)
+### 2. 添加流媒体设备
 
-如果你没有真实摄像头，可以使用模拟流。
+如果你没有真实摄像头，可以使用虚拟流。
 
-#### 方案 A: 添加模拟流 (Virtual Camera)
-我们使用 `ffmpeg` 生成一个测试流。你可以通过 go2rtc 的 API 添加：
+#### 方案 A: 添加虚拟流 (Virtual Camera)
+我们使用 `ffmpeg` 生成一个示例流。你可以通过 go2rtc 的 API 添加：
 
 ```bash
-# 添加一个名为 virtual_cam 的虚拟流，显示测试图案和时间
+# 添加一个名为 virtual_cam 的虚拟流，显示动态图案和时间
 curl -X PUT "http://localhost:1984/api/streams?src=exec:ffmpeg+-re+-f+lavfi+-i+testsrc=size=1920x1080:rate=30+-c:v+libx264+-preset+ultrafast+-tune+zerolatency+-f+rtsp+{output}&name=virtual_cam"
 ```
 
 > **提示**: 这个命令会让 go2rtc 启动 ffmpeg 进程，生成一个实时的 RTSP 流。
 
 #### 方案 B: 添加真实摄像头 (RTSP/ONVIF)
-如果有真实摄像头，直接添加其 RTSP 地址：
+以下示例适用于受控网络内的 RTSP 源。需要认证时，请通过受保护的服务配置提供凭据，避免将密码写入命令历史。
 
 ```bash
-curl -X PUT "http://localhost:1984/api/streams?src=rtsp://admin:password@192.168.1.100:554/stream&name=living_room"
+curl -X PUT "http://localhost:1984/api/streams?src=rtsp://192.168.1.100:554/stream&name=living_room"
 ```
 
----
-
-## 🧪 自动化测试脚本
-
-项目内置了测试脚本，可以快速添加模拟设备：
-
-```bash
-# 在服务器上执行
-chmod +x tests/simulate_device.sh
-./tests/simulate_device.sh
-```
-
-执行后，go2rtc 会新增一个名为 `simulated_cam_v2` 的流。等待 30 秒后，ThingsPanel 应自动发现该设备，并在 **属性** 页签中显示 `stream_url`。
-
----
-
-## 📹 OBS 推流测试 (直播场景)
-
-除了使用脚本模拟，您也可以使用 **OBS Studio** 进行真实的推流测试。
+## 使用 OBS 推流
 
 ### 1. 准备工作 (关键)
 在开始推流前，您必须先在 `go2rtc.yaml` 中定义这个流名称（留空即可），否则 go2rtc 会拒绝推流。
@@ -138,12 +102,10 @@ streams:
 ### 3. 开始推流
 点击 **"开始直播"**。如果连接成功，OBS 底部状态栏会出现绿色的比特率提示。
 
-### 4. 验证
-等待 30 秒左右，ThingsPanel 设备列表中会自动出现一个名为 `obs_demo` 的新设备，且属性中包含推流地址。
+### 4. 查看同步结果
+完成下方平台接入配置后，等待一个同步周期，在设备列表中按 `obs_demo` 查找对应视频流。
 
----
-
-## 🔧 适配器服务端配置 (重要)
+## 配置独立适配器
 
 在启动适配器前，需要修改 `configs/config.yaml` 文件。
 
@@ -167,13 +129,10 @@ streams:
 platform:
   # ...
   # 将刚才复制的密钥填入此处
-  template_secret: "ff3267c2-e0f5-6615-ba15-99a50a89600f" 
+  template_secret: "<填写自己的设备模板密钥>"
 ```
 
----
-
-## 🔧 完整接入/模拟流程
-
+## 在平台配置插件
 
 ### 1.1 进入插件管理
 **路径**: 应用管理 → 插件管理
@@ -181,7 +140,7 @@ platform:
 ### 1.2 配置插件 (关键步骤)
 找到 `GO2RTC` 插件，点击 **配置**。
 
-⚠️ **注意：HTTP服务地址千万不要加 http:// 前缀！**
+独立适配器的 HTTP 服务地址只填主机和端口。
 
 | 配置项 | 正确填写示例 | 错误示例 (不要这样填) |
 |--------|-------------|----------------------|
@@ -193,7 +152,7 @@ platform:
 
 ---
 
-## 二、租户账户：接入 go2rtc
+## 租户接入 go2rtc
 
 ### 2.1 进入三方接入
 **路径**: 设备管理 → **三方接入**
@@ -216,7 +175,7 @@ platform:
 
 ---
 
-## 三、同步与查看
+## 同步与查看
 
 ### 3.1 同步设备
 接入点创建成功后，点击 **设备同步** (或等待自动同步)。
@@ -239,25 +198,11 @@ platform:
 **解决**: 去掉 `http://` 前缀。只填 `172.17.0.1:12000`。
 
 ### Q2: 提示 "404 Not Found"
-**原因**: 插件返回了 `null` 而不是空数组 `[]` (已在 v1.0.1 修复)。
+请核对适配器版本、服务地址与接口路径。
 **解决**: 确保使用最新的插件版本。
 
 ### Q3: 设备列表为空
 **原因**: go2rtc 中没有任何流。
-**解决**: 参考本文的 [添加模拟流](#方案-a-添加模拟流-virtual-camera) 章节添加一个测试流。
+**解决**：请先在 go2rtc 中添加视频源。
 
----
-
-## 快速部署命令
-
-```bash
-# 1. 编译 (Mac上编译Linux版)
-GOOS=linux GOARCH=amd64 go build -o tp-adapter-linux cmd/main.go
-
-# 2. 部署到服务器
-./deploy.exp
-```
-
-## ThingsPanel 资源中心安装
-
-[视频流状态采集插件](service-connector/README.md)可按流名称绑定设备，查看流活跃状态、发布端和消费端数量。该独立子模块按 GPL-3.0-only 授权，原适配器继续使用原有许可证。
+[适配器配置](README_CONFIG.md) · [开发说明](README-DEV.md) · [适配器许可证](LICENSE) · [状态插件许可证](service-connector/LICENSE) · [版权与修改声明](service-connector/NOTICE)
