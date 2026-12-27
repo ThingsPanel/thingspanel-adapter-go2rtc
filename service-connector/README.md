@@ -1,4 +1,6 @@
-# go2rtc 视频流状态只读连接器
+# go2rtc 视频流状态连接器
+
+[在 ThingsPanel 资源中心查看go2rtc的接入说明](https://r.thingspanel.cn/marketplace/plugins/device/go2rtc)
 
 本连接器通过已授权的 go2rtc 实例读取 `/api/streams`，把已登记的视频流映射为 ThingsPanel 设备，并只上报流状态计数。它不读取视频画面、不控制摄像头，也不代替米家登录或建立摄像机会话。
 
